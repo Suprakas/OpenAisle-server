@@ -24,6 +24,9 @@ export const errorHandler = (err, req, res, next) => {
     status = 400;
     message = 'Please check the highlighted fields';
     details = Object.values(err.errors).map((e) => ({ field: e.path, message: e.message }));
+  } else if (err.name === 'MulterError') {
+    status = 400;
+    message = err.code === 'LIMIT_FILE_SIZE' ? 'Image must be 2 MB or smaller' : 'Upload one image at a time';
   } else if (err.type === 'entity.parse.failed') {
     status = 400;
     message = 'Request body is not valid JSON';
@@ -31,7 +34,8 @@ export const errorHandler = (err, req, res, next) => {
 
   if (status >= 500) {
     console.error(err);
-    if (env.nodeEnv === 'production') message = 'Something went wrong. Please try again';
+    // Unexpected errors get a generic message in production; AppErrors are written for users
+    if (env.nodeEnv === 'production' && !(err instanceof AppError)) message = 'Something went wrong. Please try again';
   }
 
   res.status(status).json({ message, ...(details && { details }) });

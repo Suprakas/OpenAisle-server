@@ -19,4 +19,15 @@ export const env = {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),
+  // Image uploads: Cloudinary when these are set (production), otherwise a local folder (development)
+  cloudinary: {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+    apiKey: process.env.CLOUDINARY_API_KEY,
+    apiSecret: process.env.CLOUDINARY_API_SECRET,
+  },
+  uploadDir: process.env.UPLOAD_DIR || 'uploads',
 };
+
+export const useCloudinary = Boolean(
+  env.cloudinary.cloudName && env.cloudinary.apiKey && env.cloudinary.apiSecret,
+);

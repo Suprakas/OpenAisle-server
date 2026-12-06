@@ -1,4 +1,13 @@
-export const CATEGORIES = ['Headphones', 'Speakers', 'Accessories', 'Assistive tech'];
+export const CATEGORIES = [
+  'Headphones',
+  'Earbuds',
+  'Speakers',
+  'Soundbars',
+  'Smartwatches',
+  'Keyboards & mice',
+  'Chargers & power',
+  'Assistive tech',
+];
 
 export const ORDER_STATUSES = ['placed', 'shipped', 'delivered', 'cancelled'];
 

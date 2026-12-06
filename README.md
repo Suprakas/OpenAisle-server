@@ -10,6 +10,7 @@ REST API for [OpenAisle](https://github.com/webdev2026org/Automate), an accessib
 - **Validation at the edge:** every body, query and URL param is checked with Zod before it reaches a controller, and errors come back per field.
 - **Orders built from database prices:** the client sends only product ids and quantities. The server recalculates prices, delivery and promo discounts, reserves stock atomically (no overselling the last unit), and stores a snapshot of what was bought.
 - **One error format:** `{ message, details? }` from a single error handler. Express 5 forwards errors from async handlers automatically.
+- **Image uploads:** admin-only, JPG/PNG/WebP up to 2 MB, checked by type *and* file signature, saved under a random name. Stored on Cloudinary in production (resized, served from a CDN) or in a local `uploads/` folder in development.
 - **Hardening:** helmet headers, CORS allow-list, JSON size limit, regex input escaped in search.
 
 ## Endpoints
@@ -25,6 +26,7 @@ REST API for [OpenAisle](https://github.com/webdev2026org/Automate), an accessib
 | POST | `/api/orders` | Logged in |
 | GET | `/api/orders/me` · `/api/orders/:id` (own orders) | Logged in |
 | GET · PATCH | `/api/orders` · `/api/orders/:id/status` | Admin |
+| POST | `/api/uploads/product-image` (multipart, field `image`) | Admin |
 | PATCH | `/api/users/me` · `/api/users/me/preferences` | Logged in |
 | GET · PATCH | `/api/users` · `/api/users/:id/role` | Admin |
 
@@ -60,4 +62,4 @@ Seeded logins: `admin@openaisle.dev` / `Admin@12345` and `shopper@openaisle.dev`
 
 ## Deploy (Render)
 
-Build command `npm install`, start command `npm start`. Set `MONGO_URI`, `JWT_SECRET` and `CLIENT_ORIGIN` (your Vercel URL) in the environment.
+Build command `npm install`, start command `npm start`. Set `MONGO_URI`, `JWT_SECRET`, `CLIENT_ORIGIN` (your Vercel URL) and the three `CLOUDINARY_*` variables. Render's disk is wiped on every deploy, so production uploads must go to Cloudinary.

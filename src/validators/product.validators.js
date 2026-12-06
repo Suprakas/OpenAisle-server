@@ -24,7 +24,18 @@ const productFields = {
   price: z.coerce.number().min(1, 'Price must be at least ₹1'),
   mrp: z.coerce.number().min(0).optional(),
   stock: z.coerce.number().int().min(0, 'Stock cannot be negative'),
-  image: z.union([z.literal(''), z.string().trim().url('Enter a valid image URL')]).default(''),
+  // An uploaded image URL, any http(s) URL, or a file in the client's public/images folder.
+  // z.string().url() alone would also accept "javascript:" URLs, so the protocol is checked too.
+  image: z
+    .union([
+      z.literal(''),
+      z.string().trim().url().regex(/^https?:\/\//i, 'Image URL must start with http:// or https://'),
+      z
+        .string()
+        .trim()
+        .regex(/^\/images\/(?!.*\.\.)[\w./-]+$/, 'Enter a valid image URL or /images/ path'),
+    ])
+    .default(''),
   alt: z.string().trim().max(160).default(''),
   features: z.array(z.string().trim().max(120)).max(8).default([]),
 };
